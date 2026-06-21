@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qrup Tapşırığı | İmtahan Portalı</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --ink:#1c1810;
+    --paper:#faf6ee;
+    --paper-deep:#f1ead9;
+    --gold:#b8862c;
+    --gold-deep:#8a611c;
+    --line:#ddd2b8;
+    --green:#3f6b4a;
+    --green-bg:#eaf1ea;
+    --red:#9c3b2e;
+    --red-bg:#f7eae6;
+    --navy:#27384a;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 10% 0%, #fffef9 0%, transparent 40%),
+      radial-gradient(circle at 90% 100%, #fffef9 0%, transparent 40%);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.55;
+    min-height:100vh;
+  }
+
+  h1,h2,h3,h4,.serif{font-family:'Fraunces', serif;}
+
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px 80px;}
+
+  /* HEADER */
+  header.bank{
+    background:linear-gradient(135deg, var(--navy) 0%, #1a2735 100%);
+    color:var(--paper);
+    padding:48px 24px 40px;
+    border-bottom:6px solid var(--gold);
+    position:relative;
+    overflow:hidden;
+  }
+  header.bank::after{
+    content:"";
+    position:absolute; inset:0;
+    background-image:repeating-linear-gradient(45deg, rgba(184,134,44,0.04) 0px, rgba(184,134,44,0.04) 2px, transparent 2px, transparent 40px);
+    pointer-events:none;
+  }
+  .bank-inner{max-width:880px;margin:0 auto;position:relative;}
+  .crest{
+    display:inline-flex; align-items:center; gap:10px;
+    font-size:13px; letter-spacing:.14em; text-transform:uppercase;
+    color:#d9c48f; margin-bottom:18px; font-weight:600;
+  }
+  .crest svg{flex-shrink:0;}
+  header.bank h1{
+    font-size:clamp(30px,4.5vw,44px);
+    font-weight:600; margin:0 0 8px; color:#fff;
+    letter-spacing:-0.01em;
+  }
+  header.bank p.tag{
+    color:#c8d2dc; font-size:16px; max-width:600px; margin:0;
+  }
+  .meta-row{
+    display:flex; gap:28px; margin-top:28px; flex-wrap:wrap;
+  }
+  .meta-item{font-size:13px; color:#a9b6c2;}
+  .meta-item b{display:block; color:#fff; font-size:15px; font-family:'Fraunces',serif; font-weight:500; margin-top:2px;}
+
+  /* TIMER BAR */
+  .timer-bar{
+    background:var(--paper-deep);
+    border-bottom:1px solid var(--line);
+    padding:14px 24px;
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:blur(6px);
+  }
+  .timer-inner{
+    max-width:880px;margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+  }
+  .timer-display{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Fraunces',serif; font-weight:600; font-size:20px;
+    color:var(--gold-deep);
+  }
+  .timer-display.low{color:var(--red);}
+  .progress-track{
+    flex:1; height:6px; background:var(--line); border-radius:3px; overflow:hidden; max-width:240px;
+  }
+  .progress-fill{
+    height:100%; background:var(--gold); width:100%; transition:width .4s ease, background .4s ease;
+  }
+  .progress-fill.low{background:var(--red);}
+
+  /* INTRO */
+  .intro-card{
+    background:#fff; border:1px solid var(--line); border-radius:4px;
+    padding:32px; margin-top:32px;
+    box-shadow:0 1px 3px rgba(28,24,16,0.04);
+  }
+  .intro-card h2{font-size:22px; margin:0 0 14px; font-weight:600;}
+  .intro-card p{margin:0 0 14px; color:#3a3326; font-size:15.5px;}
+  .intro-card p:last-child{margin-bottom:0;}
+  .scenario-label{
+    display:inline-block; font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--gold-deep); font-weight:700; margin-bottom:10px;
+    border-bottom:2px solid var(--gold); padding-bottom:4px;
+  }
+
+  .start-btn{
+    margin-top:28px; width:100%;
+    background:var(--navy); color:#fff; border:none;
+    padding:18px 24px; font-size:16px; font-weight:600;
+    font-family:'Inter',sans-serif; border-radius:3px; cursor:pointer;
+    transition:background .2s ease, transform .1s ease;
+    letter-spacing:0.01em;
+  }
+  .start-btn:hover{background:#1a2735;}
+  .start-btn:active{transform:scale(0.99);}
+
+  /* ISSUE NAV */
+  .issue-nav{
+    display:flex; gap:8px; margin:32px 0 0; flex-wrap:wrap;
+  }
+  .issue-pill{
+    flex:1; min-width:120px;
+    background:#fff; border:1px solid var(--line); border-radius:3px;
+    padding:12px 14px; cursor:pointer; text-align:left;
+    transition:all .15s ease;
+  }
+  .issue-pill:hover{border-color:var(--gold);}
+  .issue-pill.active{
+    background:var(--navy); border-color:var(--navy); color:#fff;
+  }
+  .issue-pill.done{border-color:var(--green);}
+  .issue-pill.done::before{content:"✓ "; color:var(--green); font-weight:700;}
+  .issue-pill.active.done::before{color:#9fd8af;}
+  .issue-pill .num{font-size:11px; text-transform:uppercase; letter-spacing:.08em; opacity:.7; display:block; margin-bottom:2px;}
+  .issue-pill .lbl{font-size:13.5px; font-weight:600; font-family:'Fraunces',serif;}
+
+  /* ISSUE CARD */
+  .issue-card{
+    background:#fff; border:1px solid var(--line); border-radius:4px;
+    margin-top:20px; overflow:hidden;
+    box-shadow:0 1px 3px rgba(28,24,16,0.04);
+  }
+  .issue-head{
+    background:var(--paper-deep);
+    padding:20px 28px;
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:baseline; gap:12px;
+  }
+  .issue-head .tag-num{
+    font-family:'Fraunces',serif; font-size:26px; font-weight:600; color:var(--gold-deep);
+  }
+  .issue-head h3{margin:0; font-size:19px; font-weight:600;}
+  .issue-body{padding:28px;}
+  .issue-body .scenario-text{
+    font-size:15px; color:#3a3326; margin-bottom:8px;
+  }
+  .issue-body .scenario-text p{margin:0 0 13px;}
+  .toggle-full{
+    background:none; border:none; color:var(--gold-deep); font-weight:600;
+    font-size:13.5px; cursor:pointer; padding:0; margin-bottom:20px;
+    text-decoration:underline; text-underline-offset:3px;
+  }
+  .question-block{
+    background:var(--green-bg); border-left:3px solid var(--green);
+    padding:16px 18px; margin:20px 0 22px; border-radius:0 3px 3px 0;
+  }
+  .question-block .q-label{font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--green); font-weight:700; margin-bottom:6px;}
+  .question-block p{margin:0; font-weight:600; font-size:15.5px; color:#23391f;}
+
+  textarea{
+    width:100%; min-height:160px; padding:16px;
+    border:1.5px solid var(--line); border-radius:3px;
+    font-family:'Inter',sans-serif; font-size:14.5px; line-height:1.6;
+    color:var(--ink); resize:vertical; background:#fffefb;
+    transition:border-color .15s ease;
+  }
+  textarea:focus{outline:none; border-color:var(--gold-deep);}
+  .char-count{font-size:12px; color:#8a8270; margin-top:6px; text-align:right;}
+
+  .nav-buttons{
+    display:flex; justify-content:space-between; margin-top:24px; gap:12px;
+  }
+  .nav-btn{
+    padding:13px 22px; border-radius:3px; font-size:14.5px; font-weight:600;
+    cursor:pointer; border:1.5px solid var(--navy); font-family:'Inter',sans-serif;
+    transition:all .15s ease;
+  }
+  .nav-btn.prev{background:#fff; color:var(--navy);}
+  .nav-btn.prev:hover{background:var(--paper-deep);}
+  .nav-btn.next{background:var(--navy); color:#fff;}
+  .nav-btn.next:hover{background:#1a2735;}
+  .nav-btn:disabled{opacity:.35; cursor:not-allowed;}
+
+  .submit-zone{
+    margin-top:36px; padding:28px; background:#fff; border:1px solid var(--line); border-radius:4px;
+    text-align:center;
+  }
+  .submit-zone p{color:#5c5440; font-size:14px; margin:0 0 18px;}
+  .submit-btn{
+    background:var(--gold-deep); color:#fff; border:none;
+    padding:16px 40px; font-size:16px; font-weight:700; border-radius:3px;
+    cursor:pointer; font-family:'Inter',sans-serif; letter-spacing:.01em;
+    transition:background .2s ease;
+  }
+  .submit-btn:hover{background:#6e4c14;}
+  .submit-btn:disabled{background:#c9bfa3; cursor:not-allowed;}
+
+  /* RESULTS */
+  .results-wrap{display:none;}
+  .results-header{
+    text-align:center; padding:40px 24px 8px;
+  }
+  .results-header .stamp{
+    display:inline-block; border:3px solid var(--green); color:var(--green);
+    font-family:'Fraunces',serif; font-weight:700; font-size:13px;
+    letter-spacing:.15em; text-transform:uppercase; padding:8px 18px;
+    border-radius:3px; transform:rotate(-2deg); margin-bottom:18px;
+  }
+  .results-header h2{font-size:30px; margin:0 0 10px;}
+  .results-header p{color:#5c5440; max-width:520px; margin:0 auto;}
+
+  .result-card{
+    background:#fff; border:1px solid var(--line); border-radius:4px;
+    margin-top:24px; overflow:hidden;
+  }
+  .result-card .issue-head{cursor:default;}
+  .result-body{padding:26px 28px;}
+  .your-answer{
+    background:#f7f4eb; border:1px solid var(--line); border-radius:3px;
+    padding:16px 18px; margin-bottom:20px; font-size:14px; color:#4a4332;
+    white-space:pre-wrap;
+  }
+  .your-answer-label{font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:#8a8270; font-weight:700; margin-bottom:8px;}
+  .empty-answer{color:#b0a888; font-style:italic;}
+
+  .feedback-section{margin-top:18px;}
+  .feedback-section h4{
+    font-size:13px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--gold-deep); margin:0 0 12px; font-weight:700;
+    display:flex; align-items:center; gap:8px;
+  }
+  .feedback-section h4::before{content:""; width:18px; height:2px; background:var(--gold); display:inline-block;}
+  ul.tip-list{margin:0 0 22px; padding:0; list-style:none;}
+  ul.tip-list li{
+    padding:10px 0 10px 26px; position:relative; font-size:14.5px; color:#3a3326;
+    border-bottom:1px dashed var(--line);
+  }
+  ul.tip-list li:last-child{border-bottom:none;}
+  ul.tip-list li::before{
+    content:"→"; position:absolute; left:0; color:var(--gold-deep); font-weight:700;
+  }
+
+  /* COMPETENCY GRID */
+  .competency-section{
+    margin-top:48px;
+  }
+  .competency-section > h2{font-size:24px; margin-bottom:6px;}
+  .competency-section > p.sub{color:#5c5440; font-size:14.5px; margin:0 0 24px;}
+  .comp-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:16px;
+  }
+  .comp-card{
+    background:#fff; border:1px solid var(--line); border-radius:4px; padding:20px;
+  }
+  .comp-card h3{
+    font-size:16px; margin:0 0 14px; display:flex; align-items:center; gap:8px;
+  }
+  .comp-card h3 .dot{width:8px;height:8px;border-radius:50%; background:var(--gold); display:inline-block;}
+  .comp-cols{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .comp-col h5{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; margin:0 0 8px; font-weight:700;
+  }
+  .comp-col.pos h5{color:var(--green);}
+  .comp-col.neg h5{color:var(--red);}
+  .comp-col ul{margin:0; padding-left:16px; font-size:12.5px; color:#4a4332; line-height:1.5;}
+  .comp-col ul li{margin-bottom:6px;}
+
+  .restart-zone{text-align:center; margin-top:48px; padding-bottom:20px;}
+  .restart-btn{
+    background:#fff; border:1.5px solid var(--navy); color:var(--navy);
+    padding:12px 28px; border-radius:3px; font-weight:600; cursor:pointer;
+    font-family:'Inter',sans-serif; font-size:14px;
+  }
+  .restart-btn:hover{background:var(--paper-deep);}
+
+  .footer-note{
+    text-align:center; font-size:12px; color:#a39a82; margin-top:40px; padding-top:20px; border-top:1px solid var(--line);
+  }
+
+  @media(max-width:600px){
+    .comp-cols{grid-template-columns:1fr;}
+    .issue-head{padding:16px 18px;}
+    .issue-body{padding:18px;}
+    .meta-row{gap:16px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="bank">
+  <div class="bank-inner">
+    <div class="crest">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7V9H22V7L12 2Z" fill="#d9c48f"/><rect x="4" y="10" width="2" height="9" fill="#d9c48f"/><rect x="9" y="10" width="2" height="9" fill="#d9c48f"/><rect x="13" y="10" width="2" height="9" fill="#d9c48f"/><rect x="18" y="10" width="2" height="9" fill="#d9c48f"/><rect x="2" y="20" width="20" height="2" fill="#d9c48f"/></svg>
+      Silverman &amp; Briar — Komitə İclası
+    </div>
+    <h1>Qrup Tapşırığı İmtahan Portalı</h1>
+    <p class="tag">Namizəd Təlimatları əsasında hazırlanmış simulyasiya. Strateji məsələləri nəzərdən keçirin və komandanın tövsiyələrini formalaşdırın.</p>
+    <div class="meta-row">
+      <div class="meta-item">Müddət<b>45 dəqiqə</b></div>
+      <div class="meta-item">Məsələ sayı<b>4 ədəd</b></div>
+      <div class="meta-item">Format<b>Sərbəst yazılı cavab</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="timer-bar" id="timerBar" style="display:none;">
+  <div class="timer-inner">
+    <div class="timer-display" id="timerDisplay">⏱ 45:00</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div style="font-size:13px;color:#8a8270;" id="progressLabel">0 / 4 tamamlandı</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- INTRO SCREEN -->
+  <div id="introScreen">
+    <div class="intro-card">
+      <span class="scenario-label">Giriş</span>
+      <h2>Tapşırığın Məqsədi</h2>
+      <p>Bu tapşırıq iş yerindəki davranışınızı proqnozlaşdırmaq və komanda daxilində işləmək effektivliyinizi qiymətləndirmək üçün hazırlanmışdır. Tapşırıq bir sıra məsələləri ünsiyyət vasitəsilə həll etməyi və praktiki həllər təklif etməyi tələb edir.</p>
+
+      <span class="scenario-label" style="margin-top:8px;">Ssenari</span>
+      <h2>Silverman &amp; Briar (S&amp;B)</h2>
+      <p>Silverman &amp; Briar (S&amp;B) — İngiltərənin şimal-şərqində mərkəzi ofisi yerləşən regional bank şirkətidir. Xidmətlərinə investisiya, korporativ (merchant), pərakəndə və şəxsi bankçılıq daxildir; gəlirinin əsas hissəsini pərakəndə bankçılıq xidməti təşkil edir. S&amp;B-nin hazırkı marketinq strategiyası və unikal satış üstünlüyü yalnız regiondakı müştərilərə xidmət göstərməkdir — bu, onu ərazidə ənənəvi "yerli bank" statusuna gətirib çıxarıb. Lakin beynəlxalq bankçılığın iri oyunçularından artan rəqabət səbəbindən S&amp;B şimal-şərqdəki mövqeyini itirməkdə, bölgədə seçilən bank olma statusu təhlükə altındadır.</p>
+      <p>Siz S&amp;B-yə bu yaxınlarda məzun-stajçı menecer kimi qoşulmusunuz. İnkişaf proqramınızın bir hissəsi olaraq, yuxarı rəhbərliklə birgə cari və strateji məsələləri müzakirə edəcək iclasda iştirak etməyə dəvət olunmusunuz. Bu iclasa hazırlıq məqsədilə siz və bir neçə həmkarınız komitə iclasında irəliləyiş yollarını müzakirə edəcək və praktiki tövsiyələr hazırlayacaqsınız.</p>
+      <p><strong>Qrupun tövsiyələri mümkün qədər konkret olmalı</strong> və növbəti addımların məhz nə olacağını dəqiq göstərməlidir. Özünüzü bu ssenarinin içində təsəvvür etmək və real iş mühitində bu məsələlərlə üzləşsəydiniz hansı addımları atacağınızı düşünmək faydalı olacaq.</p>
+      <p>Qrupun hər məsələ üzrə əksəriyyət konsensusuna gəlməsi vacibdir. Nəzərə alın ki, sizdən və ya qrupdan digər maraqlı tərəflərə qəbul edilən tövsiyələri izah etmək tələb oluna bilər — qərarlarınızı əsaslandırmağa hazır olun.</p>
+    </div>
+
+    <button class="start-btn" onclick="startExam()">Tapşırığa Başla →</button>
+  </div>
+
+  <!-- EXAM SCREEN -->
+  <div id="examScreen" style="display:none;">
+    <div class="issue-nav" id="issueNav"></div>
+    <div id="issueContainer"></div>
+
+    <div class="submit-zone" id="submitZone" style="display:none;">
+      <p>Bütün 4 məsələni nəzərdən keçirdiniz. Cavablarınızı təqdim etdikdən sonra hər məsələ üzrə geri bildirim və tövsiyə olunan davranış nümunələrini görəcəksiniz.</p>
+      <button class="submit-btn" id="submitBtn" onclick="submitExam()">Cavabları Təqdim Et</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div class="results-wrap" id="resultsWrap">
+    <div class="results-header">
+      <span class="stamp">Təqdim olundu</span>
+      <h2>Nəticələr və Tövsiyələr</h2>
+      <p>Aşağıda hər məsələ üzrə yazdığınız cavab, mümkün müzakirə nöqtələri və qiymətləndiricilərin nəzərdə tutduğu davranış nümunələri yer alır. Unutmayın: burada "düzgün" tək cavab yoxdur — qiymətləndirilən əsasən <strong>necə</strong> fikir yürütdüyünüz və qrupla <strong>necə qarşılıqlı əlaqədə</strong> olduğunuzdur.</p>
+    </div>
+
+    <div id="resultsContainer"></div>
+
+    <div class="competency-section">
+      <h2>Qiymətləndirilən Bacarıqlar</h2>
+      <p class="sub">Bu tapşırıqda qiymətləndiricilər adətən aşağıdakı altı bacarığı izləyir. Hər kartda müsbət (göstərməli) və mənfi (qaçınmalı) davranış nümunələri verilmişdir.</p>
+      <div class="comp-grid" id="competencyGrid"></div>
+    </div>
+
+    <div class="restart-zone">
+      <button class="restart-btn" onclick="restartExam()">↻ Tapşırığı Yenidən Başlat</button>
+    </div>
+  </div>
+
+  <div class="footer-note">Mənbə: AssessmentDay.co.uk — "Free Group Exercise" materiallarının azərbaycan dilinə tərcüməsi əsasında hazırlanmışdır.</div>
+</div>
+
+<script>
+/* ============== DATA ============== */
+const issues = [
+  {
+    num: "01",
+    label: "Onlayn Bankçılıq",
+    title: "Onlayn bankçılıq xidmətinin tətbiqi",
+    scenarioShort: "Şimal-şərqdəki iqtisadi çətinliklər səbəbindən pərakəndə bankçılıqda gəlir azalması proqnozlaşdırılır. Mümkün həll — yeni onlayn xidmət bölməsi yaratmaq, lakin idarə heyəti bu məsələdə bölünüb.",
+    scenarioFull: `Şimal-şərqi İngiltərəni narahat edən yerli iqtisadi çətinliklər səbəbindən, bu ilki proqnozlar S&B-nin əsas pərakəndə bankçılıq xidmətindən gələn mənfəətdə ciddi azalma göstərir. Şimal-şərqin iqtisadiyyatı uzun illərdir ağır sənayeyə — xüsusilə gəmiqayırmaya, neft-kimya emalına və kimyəvi istehsala — əsaslanıb. Bu sənayelərə hazırkı iqtisadi təzyiqlər zavodların bağlanmasına və işçilərin regiondan kütləvi köçməsinə səbəb ola bilər. S&B-nin regiondakı mövcudluğu səbəbindən, müştərilərin şimal-şərqdən köçməsi qaçılmaz olaraq gəlir itkisinə gətirib çıxaracaq. Lakin idarə heyəti iclasında mümkün həll yolu müəyyən edilib: yeni onlayn xidmət bölməsinin yaradılması S&B-yə müştərilərə coğrafi mövqeyindən asılı olmayaraq bank xidmətləri göstərməyə imkan verə bilər. Bu təklif idarə heyətində qarışıq reaksiyaya səbəb olub — ənənəçilər klassik "kərpic və beton" formatını üstün tutur, modernistlər isə böyük "high-street" banklarla ayaqlaşmaq istəyir. Yuxarı rəhbərlik bu xidmətin tətbiqi və onun potensial nəticələri barədə kiçik rütbəli menecerlərin fikrini soruşub.`,
+    question: "Qrup olaraq, S&B-də onlayn bankçılıq xidmətinin tətbiqinin üstün və mənfi cəhətlərini müəyyən edin və irəliləyiş yolu barədə qərar verin.",
+    feedback: {
+      pros: [
+        "İşə düşdükdən sonra aşağı əməliyyat xərcli xidmət olmalıdır — hansı xərc və resursların lazım olduğunu araşdırın.",
+        "S&B üçün gələcək çeviklik təmin edir; fiziki filiallar bağlansa belə bu gəlir mənbəyi qorunur.",
+        "Onlayn müştərilər digər S&B xidmətlərinə (ipoteka, maliyyə məsləhəti, kredit kartları) cəlb oluna bilər.",
+        "Rahatlıq, başqa bankaya keçməyi düşünən müştəriləri saxlaya bilər — regiondan köçüb-köçməməsindən asılı olmayaraq.",
+        "Fiziki filiallarda kassir yükünü azalda bilər.",
+        "Qlobal auditoriyaya — daha geniş bazara çıxış imkanı verir.",
+        "Onlayn sorğular vasitəsilə müştəri rəyi tez toplana bilər — yeni məhsul testi üçün əlverişli platforma."
+      ],
+      cons: [
+        "Naməlum texnologiya; ya daxili öyrənmə əyrisi tələb edəcək, ya da xarici ekspertiza alınmalı olacaq.",
+        "Cari hesab bankçılığı adətən aşağı mənfəət marjalı sahədir — onlayn cross-selling imkanları araşdırılmalıdır.",
+        "Onlayn fırıldaqçılıq riskləri və qorunma tədbirləri araşdırılmalıdır.",
+        "Köçən müştərilər üçün onlayn xidmət, onların yeni yaşadıqları ərazidə filialı olan banka keçməsinin qarşısını almayacaq.",
+        "Onlayn bankçılığın tənzimlənməsi araşdırılmalıdır (məs. fırıldaqçılığın qarşısını almaq üçün hesab sahiblərinin şəxsən gəlməsi tələb olunurmu?).",
+        "Yeni xidmətin uğuru idarə heyətində müqavimət olmamasından asılıdır — daxili siyasətlər mane olmamalıdır.",
+        "Yeni onlayn xidmətin tanıdılması çətin ola bilər; onlayn bankçılıq sahəsində rəqabət güclüdür və reklam bahadır."
+      ]
+    }
+  },
+  {
+    num: "02",
+    label: "İnvestisiya Bankçılığı",
+    title: "Müflisləşmiş rəqibin müştərilərinin cəlb edilməsi",
+    scenarioShort: "Yerli rəqib şirkətin ləğvi yeni bazar boşluğu yaradıb, lakin onun müştəriləri yerli banklara şübhə ilə yanaşır və beynəlxalq şirkətlərə keçməyi düşünür.",
+    scenarioFull: `S&B-nin investisiya bankçılığı xidməti yarandığı gündən sabit fəaliyyət göstərib, mülayim mənfəət gətirib, lakin əhəmiyyətli artım olmayıb. Lakin investisiya bankçılığı sahəsində ixtisaslaşmış yerli rəqibin yaxınlarda ləğv edilməsi nəticəsində bazarda potensial boşluq yaranıb. S&B-nin ərazidəki geniş mövcudluğu bunu investisiya bankçılığı bölməsinin çox lazım olan genişlənməsi üçün fürsətə çevirir. Lakin yerli rəqibin uğursuzluğu və sonrakı ləğvi səbəbindən, onun müştəriləri yerli banklarla işləməyə şübhə ilə yanaşmağa başlayıb və ola bilsin ki, daha böyük, beynəlxalq şirkətlərə keçməyi düşünürlər. Bu potensial fürsətdən yararlanmaq və bu bazar seqmentini digər rəqiblərə itirməmək üçün, menecerniz sizdən bu rəqibin keçmiş müştərilərini necə cəlb etmək barədə fikir istəyib.`,
+    question: "Rəqibin keçmiş investisiya bankçılığı müştərilərini S&B-yə cəlb etmək üçün qrup hansı tövsiyələri verərdi?",
+    feedback: {
+      pros: [
+        "Müflisləşmiş rəqibin investisiya bankçılığı menecerləri ilə danışın — onlar müştərilərin nə istədiyi barədə çox dəyərli məlumata malikdir (onları necə həvəsləndirmək olar, niyə kömək etsinlər?).",
+        "Müştəri əlaqə məlumatlarını rəqib və ya ləğvedicidən (administrator) əldə etmək olar — lakin bu, məlumatların qorunması qaydalarını pozmadan və müştəriləri incitmədən həssaslıqla edilməlidir.",
+        "Müştərilərlə birbaşa danışın — əvvəlki provayderdə nəyi bəyəndiklərini soruşun və narahatlıqlarını öyrənib həll edin.",
+        "Niyə əvvəlki şirkətin uğursuz olduğunu araşdırın — bu, bazara girməmək üçün xəbərdarlıq ola bilərmi?",
+        "Yerli bilik və təcrübənin üstünlüklərini potensial müştərilərə çatdırın — son sövdələşmələr üzrə prospektlər, müştəri rəyləri ilə.",
+        "Mövcud S&B investisiya bankçılığı müştəriləri ilə danışın — onların əlaqələri arasında müflisləşmiş şirkətin keçmiş müştəriləri ola bilərmi? Şəxsi tövsiyə çox güclü ola bilər.",
+        "Yerli reklam kampaniyası başladın: yerli mətbuat, biznes konfransları, hadisələrin sponsorluğu."
+      ],
+      cons: [
+        "Beynəlxalq maliyyə layihələrindəki yüksək profilli uğursuzluqlara diqqət çəkərək, S&B-ni daha məsuliyyətli, 'yerlə bağlı' investisiya bankı kimi mövqeləndirmək olar.",
+        "Köhnə rəqibin hansı şərtlər təklif etdiyi araşdırılmalıdır (faiz dərəcəsi, qiymət strukturu) ki, müştəri gözləntiləri ilə uyğunlaşdırılsın.",
+        "Diqqətli olun: agresiv 'ovçuluq' taktikaları əks-effekt verə, rəqibin müştərilərini özgələşdirə bilər — yanaşma hörmətli və müştəri-yönümlü olmalıdır.",
+        "Yeni müştərilərin cəlb edilməsi xərcləri ilə onların gətirəcəyi potensial gəliri müqayisə edən dəyər-fayda təhlili aparılmalıdır."
+      ]
+    }
+  },
+  {
+    num: "03",
+    label: "İslam Bankçılığı",
+    title: "İslam bankçılığı xidmətlərinin tətbiqi",
+    scenarioShort: "İdarəetmə İslam bankçılığı xidmətlərini (qeyri-müsəlmanlar üçün də açıq) tətbiq etmək istəyir, lakin brendinq, təcrübə çatışmazlığı və kiçik müsəlman əhalisi kimi maneələr var.",
+    scenarioFull: `Yeni xidmətlər təklif etmək və yeni məhsullar yaratmaq barədə beyin fırtınası sessiyası zamanı bir sıra rəhbərlər İslam bankçılığı xidmətləri təklif etmək qərarına gəliblər. Şəriət qanunu kreditlər üzrə faiz ödənişini (Riba, yəni sələmçilik) qadağan edir, bu da bir çox müsəlmanı ənənəvi Böyük Britaniya bank xidmətlərindən kənarlaşdırır. İslam tipli ipoteka bankın evi satıcıdan almasını və sonra mənfəətlə ipoteka müştərisinə yenidən satmasını tələb edir. Rəhbərlər həmçinin bildirib ki, yeni İslam bankçılığı xidmətləri və İslam tipli ipotekalar qeyri-müsəlman müştərilər üçün də əlçatan olacaq.
+
+Yuxarı rəhbərlik bu yeni xidməti tətbiq etməkdə maraqlıdır, ona görə kiçik rütbəli işçilərdən müəyyən edilmiş aşağıdakı maneələrə həllər axtarır:
+
+**Birinci məsələ:** Yeni və ekzotik məhsulların tətbiqi S&B-nin ənənəvi yerli bank imicini daha qeyri-adi və mütərəqqi təşkilata çevirə bilər — brendinq strategiyasında böyük dəyişiklik. Bu addım "köhnə qaydalara bağlı" ənənəçi müştəriləri şübhəyə sala və onları sadə yerli bank strategiyası təklif edən digər banklara itirə bilər.
+
+**İkinci məsələ:** Təşkilati baxımdan S&B-nin İslam maliyyəsi sahəsində təcrübəsi yoxdur və xidməti tətbiq etmək və dəyişikliyi idarə etmək üçün xarici məsləhətçilərin işinə ehtiyac olacaq. Xarici məsləhətçilər baha ola bilər, və bu qədər radikal dəyişiklik təşəbbüsləri adətən işləmə şansı az, işçilərin müqaviməti ilə qarşılaşma şansı yüksək olur.
+
+**Üçüncü və son məsələ:** Şimal-şərqi İngiltərədə müsəlman əhalisi nisbətən kiçikdir. Dini demoqrafik sorğular göstərir ki, şimal-şərqi İngiltərə əhalisinin 70%-dən çoxu özünü xristian, 12%-i isə heç bir dini mənsubiyyəti olmayan kimi qeyd edib.`,
+    question: "Qrup olaraq bu yeni xidmətin tətbiqinin potensial nəticələrini müzakirə edin və xidmətin uğurla tətbiqini təmin etmək üçün praktiki addımlar təklif edin.",
+    feedback: {
+      pros: [
+        "Şəriətə uyğun xidmətləri ayrı 'bacı şirkət' altında təklif etmək fikri — bu, iki marka arasındakı aşkar əlaqəni gizlədir, ənənəçi müştərilərin diqqətini cəlb etməz, eyni zamanda S&B-nin təcrübəsindən və miqyasından istifadə edilə bilər.",
+        "Ayrı bacı şirkət ideyası S&B daxilindəki mədəniyyət dəyişikliyi narahatlıqlarını da azalda bilər — yeni şirkətin toqquşacağı presedenti olmayacaq.",
+        "Yeni bölmənin kadrları yeni işə qəbul olunanlarla maraq göstərən mövcud işçilərin qarışığından ibarət ola bilər — daxili sorğu vasitəsilə müsbət cavab verənləri seçmək motivasiyanı artıra bilər.",
+        "Xarici məsləhətçilərin ödənişini yeni bölmənin performansına bağlamaq — zəif performansda minimal haqq, uğurlu tətbiqdə daha yüksək haqq — riski azaldır.",
+        "Şəriətə uyğunluğu təsdiqləyəcək ekspert lazımdır.",
+        "Sorğunun mənbəyi, tarixi və fərziyyələri bilinmədiyi üçün potensial müştəri sayını daha ətraflı araşdırmaq məqsədəuyğun olardı — lazım gələrsə daha etibarlı sorğu sifariş edilməlidir.",
+        "Bu xidməti təklif edən rəqiblərin sayı araşdırılmalıdır — yerli rəqib yoxdursa, hətta kiçik bazarın hamısını tutmaq güclü gəlir mənbəyi ola bilər.",
+        "Kiçik başlamaq pis olmaya bilər — bu, ölkənin digər hissələrinə yayılma strategiyasının ilk addımı ola bilər."
+      ],
+      cons: [
+        "Hədəf müştəri bazasına çatmaq nəzərə alınmalıdır: bu yeni demoqrafiya necə bank xidmətindən istifadə edir, reklamları harada görür, necə inandırıla bilər?",
+        "Bazarın ölçüsünü qiymətləndirməklə yanaşı, gözlənilən gəlir və mənfəət marjaları da qiymətləndirilməlidir ki, bankın bu yeni təşəbbüsə nə qədər resurs ayırması qərarlaşdırılsın.",
+        "Diqqət: brendinq dəyişikliyi həm potensial fayda, həm risk daşıyır — ənənəçi müştərilərin itirilməsi riski real qiymətləndirilməlidir.",
+        "Xarici məsləhətçilərə bağlılıq və təcrübə çatışmazlığı əməliyyat riskini artırır — bu, vaxt və büdcə planlamasında nəzərə alınmalıdır."
+      ]
+    }
+  },
+  {
+    num: "04",
+    label: "BSP Birləşməsi",
+    title: "Berkley Stone Partners ilə birləşmə",
+    scenarioShort: "Keçmiş törəmə şirkət BSP maliyyə çətinlikləri ilə üzləşib və S&B-yə yenidən qoşulmaq istəyir — lakin onun 'toksik borcu' riskli ola bilər.",
+    scenarioFull: `S&B-nin yerli rəqibi Berkley Stone Partners (BSP) əvvəllər S&B-nin bir hissəsi olmuş, sonra idarəetmə komandası satınalma (management buyout) yolu ilə müstəqillik qazanmış spin-out şirkətdir. Satınalmanı maliyyələşdirən özəl kapital şirkəti artıq çıxış edib, lakin BSP-nin mənfəətliliyi davamlı olaraq aşağı düşüb və nüfuzu sarsılıb. BSP zəif idarəetmə təcrübələri və bazar şəraitinin pisləşməsi nəticəsində əhəmiyyətli miqdarda toksik borca düşüb və müstəqil bərpa imkanı olmaya bilər. Toksik borc — geri qaytarılma riski olan və satıldıqda çox dəyər gətirməyəcək aktiv əleyhinə verilmiş kreditlərdir. BSP böyük işdən çıxarmalardan və mümkün müflisləşmədən qaçmaq ümidi ilə S&B-yə yenidən qoşulmaqda ciddi maraq göstərib.
+
+Bir tərəfdən bu qarşılıqlı faydalı razılaşma kimi görünə bilər: BSP əvvəllər S&B-nin bir hissəsi olub və oxşar təşkilati mədəniyyət və dəyərləri paylaşır, bu da uğurlu birləşmə ehtimalını artırır. Eyni zamanda, BSP-nin maliyyə çətinlikləri səbəbindən şirkət nisbətən ucuz alına bilər, bu da S&B-yə hazırda öz ərazisi olmayan şimal-şərq bölgələrinə çıxış imkanı verir.
+
+Lakin S&B nəticə etibarilə BSP-nin azalan mənfəətinə görə məsuliyyət daşıyacaq, şirkəti daha funksional, effektiv struktura çevirmək üçün əhəmiyyətli iş və investisiya tələb olunacaq. Eyni zamanda, əgər şirkətin transformasiyası uğursuz olarsa və o, zəif fəaliyyət göstərməyə davam edərsə, BSP-nin toksik borcu S&B-nin mənfəətini aşağı çəkə bilər, bu da S&B-ni qeyri-sabit vəziyyətə sala bilər.`,
+    question: "Bu birləşmədə həm uğur, həm uğursuzluğa təsir edə biləcək amilləri müəyyən edin və qrup olaraq birləşmənin baş tutub-tutmaması barədə qərar verin.",
+    feedback: {
+      pros: [
+        "BSP-nin məruz qaldığı toksik borcun ölçüsü qiymətləndirilməlidir — bu, BSP-nin digər aktivləri (müştəri siyahısı, yaxşı işləyən kreditlər, əmlak, yeni bazarlar, brend) ilə müqayisə edilərək şirkətin alınmağa dəyər olub-olmadığı müəyyənləşdirilməlidir.",
+        "BSP-nin performansının niyə aşağı düşdüyü müəyyən edilməlidir, xüsusilə S&B-yə bağlanmağın bu problemləri aradan qaldıracağı araşdırılmalıdır — kapital, marketinq, yoxsa texnologiya yatırımı çatışmırmı?",
+        "Risk çox böyük olarsa, BSP-nin cəlbedici aktivlərinin S&B-yə satılması, zəif kreditlərin isə kənarda qalması barədə razılaşma nəzərdən keçirilə bilər — bu daha yüksək satış qiyməti, lakin daha az risk deməkdir.",
+        "BSP menecerləri ilə açıq və səmimi söhbət faydalı olardı — əvvəlki əlaqə nəzərə alınsa, bu, rəsmi due diligence-in aşkar etməyəcəyi məlumatları üzə çıxara bilər.",
+        "S&B ilə birləşmə nəticəsində xərc qənaəti və sinerji yaranıb-yaranmayacağı araşdırılmalıdır (admin, İR, uyğunluq, bazar təhlili kimi sahələrdə).",
+        "Hər iki təşkilatın oxşar mədəniyyəti uğur üçün faydalıdır, həmçinin işçi heyətinin iki təşkilat arasında dəyişdirilməsinə kömək edə bilər.",
+        "Birləşmə vasitəsilə əldə edilən yeni bazar ərazisi S&B-nin əhatə dairəsini genişləndirmək üçün sürətli yol ola bilər."
+      ],
+      cons: [
+        "BSP-nin azalan mənfəətliliyi əsas biznesdə və ya özəl kapital bazarında bir problemin xəbərdarlıq əlaməti ola bilər — S&B-nin mülkiyyətinə keçməklə mənfəət niyə birdən-birə yaxşılaşsın?",
+        "BSP-nin saxladığı toksik borcun miqdarı, heç olmasa təxmini olaraq, dəqiqləşdirilməlidir.",
+        "Toksik borcun mahiyyəti araşdırılmalıdır — borcalan öhdəliyini yerinə yetirməsə hansı aktivlər geri qaytarıla bilər? Kreditin şərtləri necə olub?",
+        "Birləşmiş biznesin uğursuz olması nəticəsində hansı təsirlər yaranacağı qiymətləndirilməlidir — müştərilərlə əlaqələrin kəsilməsi və ya şərtlərin yenidən danışıqlara açılması S&B-nin imicinə mənfi təsir göstərə bilər.",
+        "Qrupun gəldiyi qərar özü əhəmiyyətli deyil — vacib olan qərarın əsaslandırılmış və izah edilə bilən olmasıdır. Qiymətləndirici qərarın niyə belə qəbul edildiyini soruşa bilər."
+      ]
+    }
+  }
+];
+
+const competencies = [
+  {
+    name: "Liderlik",
+    pos: [
+      "Komanda üzvlərinə dəstək və həvəsləndirmə göstərir",
+      "İclasın strukturunu qurmağa kömək edir (gündəlik, vaxt bölgüsü)",
+      "Şəraitə uyğun fərqli idarəetmə üslublarından istifadə edir",
+      "Lazım gəldikdə nəzarəti ələ alır və qrupa fokus verir",
+      "Hər kəsə danışmaq imkanı verir və hamının fikrini dinləyir",
+      "Nümunə ilə liderlik edir — ideyalar irəli sürür",
+      "Münaqişələri idarə edir və mübahisələri həll edir",
+      "Digərlərinin fikrini söyləməsini həvəsləndirir"
+    ],
+    neg: [
+      "Sərt avtoritar idarəetmə üslubu nümayiş etdirir",
+      "Qrup üzərində nəzarəti itirir, mövzudan yayınmağa imkan verir",
+      "Digər üzvləri dinləmir, qərar prosesindən kənarlaşdırır",
+      "Qrup daxilində münaqişələrin baş verməsinə imkan verir",
+      "Passiv rol oynayır, başqalarının onu kölgədə qoymasına icazə verir"
+    ]
+  },
+  {
+    name: "Təşəbbüskarlıq",
+    pos: [
+      "Çoxlu şərtləri qarşılayan praktiki həllər təklif edir",
+      "Qarşılıqlı faydalı nəticələr axtarır",
+      "Yenilikçi və orijinal həllər yaradır",
+      "İclasın istiqamətini idarə edir, qrupun bütün məsələləri əhatə etməsinə kömək edir",
+      "Komandanın ideyalarını təkmilləşdirir"
+    ],
+    neg: [
+      "Müzakirənin məzmununa və ya istiqamətinə töhfə vermir",
+      "Sual vermədən, dərinləşmədən mövzuları keçir",
+      "Yalnız başqaları tərəfindən təşviq edildikdə fikir bildirir"
+    ]
+  },
+  {
+    name: "Komanda işi",
+    pos: [
+      "Şəxsi maraqdan çox qrupun marajını önə çəkir",
+      "Bilik və təcrübəni qrupun xeyrinə paylaşır",
+      "Komanda üzvlərini öz ideyalarını inkişaf etdirməyə həvəsləndirir",
+      "Başqalarının fikirlərini dinləyir və konstruktiv rəy verir",
+      "Müzakirəyə müntəzəm töhfə verir",
+      "Qrupun ovqatını və həvəsini qorumağa çalışır",
+      "Səsvermədə qrupun qərarlarını dəstəkləyir"
+    ],
+    neg: [
+      "Qrupa az və ya heç bir töhfə vermir",
+      "Komanda daxilində mübahisə və münaqişə yaradır",
+      "Həddindən artıq tənqidçi olur və ya tez-tez razılaşmır",
+      "Şəxsi maraqlara görə hərəkət edir, komandanın deyil"
+    ]
+  },
+  {
+    name: "Qətiyyətlilik",
+    pos: [
+      "Qrupun sürətli və effektiv nəticəyə gəlməsinə kömək edir",
+      "Əsas məsələlər və uyğun həllər üzrə razılığa can atır",
+      "İdeyaları tez yaradır və qrupa təqdim edir",
+      "Ziddiyyətli fikirləri ortaq razılığa gətirməyə çalışır",
+      "Yaxşı ideyanı tez tanıyır və praktiki həllə inteqrasiya edir"
+    ],
+    neg: [
+      "Qəti nəticələrə gəlməkdə çətinlik çəkir",
+      "Tək bir məsələ üzərində həddindən artıq vaxt sərf edir",
+      "Qrupu nəticəyə gəlməkdən və yeni mövzulara keçməkdən saxlayır",
+      "Əsas fikir ayrılıqlarını qrupla həll edə bilmir"
+    ]
+  },
+  {
+    name: "Problem həlletmə",
+    pos: [
+      "Mətndən vacib məlumatı seçib ayırd edə bilir",
+      "Strateji düşünür və uzunmüddətli perspektivi nəzərə alır",
+      "Problemlərə və həllərə çoxlu baxış bucağından yanaşır",
+      "Potensial yan təsirləri və dolayı nəticələri müəyyən edir",
+      "Problemlərin səbəblərini və uğursuzluq amillərini müəyyən edir",
+      "Əlavə məlumat axtarır, sual verir",
+      "Subyektiv qərəzlərə əsaslanmadan obyektiv düşünür"
+    ],
+    neg: [
+      "Əsas məsələləri müəyyən edə bilmir",
+      "Əlavə məlumat axtarmır",
+      "Problemə çox dar perspektivdən yanaşır",
+      "Problemlərin səbəblərini müəyyən edə bilmir",
+      "Əlaqəsiz və ya qeyri-praktik həllər təklif edir"
+    ]
+  },
+  {
+    name: "Təşkilatçılıq qabiliyyəti",
+    pos: [
+      "İclasın strukturunu qurmağa kömək edir və ya qərar verir",
+      "İclasın məqsədlərini aydın şəkildə bəyan edir",
+      "Verilmiş materiallardan effektiv istifadə edir",
+      "Vaxta nəzarət edir və iclasın düzgün tempini təmin edir",
+      "Bütün vacib məsələ və tövsiyələrin təqdim olunmasını təmin edir"
+    ],
+    neg: [
+      "İclasın tempinə nəzarət etmir",
+      "Konkret məsələlərə fokuslanmır, eyni vaxtda çoxlu mövzu açır",
+      "Vaxt çatışmazlığı səbəbindən tapşırığı tamamlamır"
+    ]
+  }
+];
+
+/* ============== STATE ============== */
+let currentIdx = 0;
+let answers = ["", "", "", ""];
+let timeLeft = 45 * 60;
+let timerInterval = null;
+let examStarted = false;
+
+/* ============== RENDER NAV ============== */
+function renderNav(){
+  const nav = document.getElementById('issueNav');
+  nav.innerHTML = '';
+  issues.forEach((iss, i) => {
+    const pill = document.createElement('div');
+    pill.className = 'issue-pill' + (i === currentIdx ? ' active' : '') + (answers[i].trim().length > 0 ? ' done' : '');
+    pill.onclick = () => goToIssue(i);
+    pill.innerHTML = `<span class="num">Məsələ ${iss.num}</span><span class="lbl">${iss.label}</span>`;
+    nav.appendChild(pill);
+  });
+}
+
+/* ============== RENDER ISSUE ============== */
+function renderIssue(){
+  const iss = issues[currentIdx];
+  const container = document.getElementById('issueContainer');
+  container.innerHTML = `
+    <div class="issue-card">
+      <div class="issue-head">
+        <span class="tag-num">${iss.num}</span>
+        <h3>${iss.title}</h3>
+      </div>
+      <div class="issue-body">
+        <div class="scenario-text" id="scenarioText">
+          <p>${iss.scenarioShort}</p>
+        </div>
+        <button class="toggle-full" onclick="toggleFull()">Tam ssenarini oxu ↓</button>
+
+        <div class="question-block">
+          <div class="q-label">Sualınız</div>
+          <p>${iss.question}</p>
+        </div>
+
+        <textarea id="answerBox" placeholder="Qrupun mövqeyini, müzakirə nöqtələrini və konkret tövsiyələrinizi buraya yazın...">${answers[currentIdx]}</textarea>
+        <div class="char-count" id="charCount">${answers[currentIdx].length} simvol</div>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="nav-btn prev" onclick="prevIssue()" ${currentIdx === 0 ? 'disabled' : ''}>← Əvvəlki</button>
+      <button class="nav-btn next" onclick="nextIssue()" ${currentIdx === issues.length - 1 ? 'style="display:none;"' : ''}>Növbəti →</button>
+    </div>
+  `;
+  document.getElementById('answerBox').addEventListener('input', (e) => {
+    answers[currentIdx] = e.target.value;
+    document.getElementById('charCount').textContent = e.target.value.length + ' simvol';
+    renderNav();
+    checkAllDone();
+  });
+  document.getElementById('fullScenarioFlag') && delete window.fullScenarioFlag;
+  checkAllDone();
+}
+
+let showingFull = false;
+function toggleFull(){
+  showingFull = !showingFull;
+  const iss = issues[currentIdx];
+  const el = document.getElementById('scenarioText');
+  const btn = document.querySelector('.toggle-full');
+  if(showingFull){
+    el.innerHTML = iss.scenarioFull.split('\n\n').map(p => `<p>${p.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</p>`).join('');
+    btn.textContent = 'Qısa xülasəyə qayıt ↑';
+  } else {
+    el.innerHTML = `<p>${iss.scenarioShort}</p>`;
+    btn.textContent = 'Tam ssenarini oxu ↓';
+  }
+}
+
+function goToIssue(i){
+  currentIdx = i;
+  showingFull = false;
+  renderNav();
+  renderIssue();
+  window.scrollTo({top: document.getElementById('issueNav').offsetTop - 80, behavior:'smooth'});
+}
+function nextIssue(){
+  if(currentIdx < issues.length - 1){ goToIssue(currentIdx + 1); }
+}
+function prevIssue(){
+  if(currentIdx > 0){ goToIssue(currentIdx - 1); }
+}
+function checkAllDone(){
+  const allDone = answers.every(a => a.trim().length > 0);
+  document.getElementById('submitZone').style.display = 'block';
+  document.getElementById('submitBtn').disabled = false;
+}
+
+/* ============== TIMER ============== */
+function startTimer(){
+  document.getElementById('timerBar').style.display = 'block';
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      submitExam();
+    }
+  }, 1000);
+}
+function updateTimerDisplay(){
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  const display = document.getElementById('timerDisplay');
+  const fill = document.getElementById('progressFill');
+  display.textContent = `⏱ ${m}:${s.toString().padStart(2,'0')}`;
+  const pct = (timeLeft / (45*60)) * 100;
+  fill.style.width = pct + '%';
+  if(timeLeft < 5*60){
+    display.classList.add('low');
+    fill.classList.add('low');
+  }
+  const doneCount = answers.filter(a => a.trim().length > 0).length;
+  document.getElementById('progressLabel').textContent = `${doneCount} / 4 tamamlandı`;
+}
+
+/* ============== START / SUBMIT / RESTART ============== */
+function startExam(){
+  document.getElementById('introScreen').style.display = 'none';
+  document.getElementById('examScreen').style.display = 'block';
+  examStarted = true;
+  renderNav();
+  renderIssue();
+  startTimer();
+}
+
+function submitExam(){
+  if(timerInterval) clearInterval(timerInterval);
+  document.getElementById('examScreen').style.display = 'none';
+  document.getElementById('timerBar').style.display = 'none';
+  renderResults();
+  document.getElementById('resultsWrap').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderResults(){
+  const container = document.getElementById('resultsContainer');
+  container.innerHTML = '';
+  issues.forEach((iss, i) => {
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    const ans = answers[i].trim();
+    card.innerHTML = `
+      <div class="issue-head">
+        <span class="tag-num">${iss.num}</span>
+        <h3>${iss.title}</h3>
+      </div>
+      <div class="result-body">
+        <div class="your-answer-label">Sizin Cavabınız</div>
+        <div class="your-answer">${ans.length > 0 ? escapeHtml(ans) : '<span class="empty-answer">Cavab yazılmayıb.</span>'}</div>
+
+        <div class="feedback-section">
+          <h4>Nəzərə Ala Biləcəyiniz Müsbət Tərəflər / Fikirlər</h4>
+          <ul class="tip-list">
+            ${iss.feedback.pros.map(p => `<li>${p}</li>`).join('')}
+          </ul>
+          <h4>Nəzərə Ala Biləcəyiniz Risklər / Etiraz Nöqtələri</h4>
+          <ul class="tip-list">
+            ${iss.feedback.cons.map(c => `<li>${c}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  const grid = document.getElementById('competencyGrid');
+  grid.innerHTML = '';
+  competencies.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'comp-card';
+    card.innerHTML = `
+      <h3><span class="dot"></span>${c.name}</h3>
+      <div class="comp-cols">
+        <div class="comp-col pos">
+          <h5>Göstərməli</h5>
+          <ul>${c.pos.map(p => `<li>${p}</li>`).join('')}</ul>
+        </div>
+        <div class="comp-col neg">
+          <h5>Qaçınmalı</h5>
+          <ul>${c.neg.map(n => `<li>${n}</li>`).join('')}</ul>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function restartExam(){
+  currentIdx = 0;
+  answers = ["", "", "", ""];
+  timeLeft = 45*60;
+  examStarted = false;
+  document.getElementById('resultsWrap').style.display = 'none';
+  document.getElementById('introScreen').style.display = 'block';
+  document.getElementById('examScreen').style.display = 'none';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+
+</body>
+</html>
